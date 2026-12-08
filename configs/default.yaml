@@ -1,0 +1,79 @@
+# Unified reproducible configuration for osa_hb_attr
+# All algorithm, preprocessing, simulation, and plotting parameters live here.
+
+project:
+  name: "osa_hb_attr"
+  random_seed: 42
+  dev_split_ratio: 0.20          # Subject-wise dev split on Challenge 2018 for hyperparameter calibration
+
+paths:
+  # Default paths when running inside proj/osa_hb_attr/ alongside ../../data/ and ../../paper/
+  # (External GitHub users may override these paths to local data/ and outputs/ folders)
+  data_raw: "../../data/raw"
+  data_processed: "../../data/processed"
+  results: "../../paper/tables"
+  figures: "../../paper/figures"
+
+preprocessing:
+  target_fs_hz: 1.0              # Uniform 1 Hz alignment
+  downsample_method: "median"    # Median per-second prevents spike distortion & ringing
+  spo2_min_valid: 50.0           # Red-line: < 50% treated as artifact (covers zero probe-off flatlines)
+  spo2_max_valid: 100.0          # Red-line: > 100% treated as artifact
+  max_abs_delta_per_sec: 4.0     # Red-line: |dSpO2/dt| > 4%/s treated as artifact
+  artifact_pad_sec: 1            # Pad +/- 1s around detected spikes
+  max_interp_gap_sec: 5          # Short gaps <= 5s linearly interpolated; >5s kept NaN
+  min_tst_hours: 2.0             # Subject inclusion threshold: TST >= 2h
+  max_sleep_artifact_ratio: 0.15 # Subject inclusion threshold: artifact ratio <= 15%
+  max_event_window_nan_ratio: 0.20
+
+azarbarzin:
+  ensemble_pre_sec: 60           # [-60, +120]s window aligned to event end (t=0)
+  ensemble_post_sec: 120
+  nadir_search_min_sec: -10      # Physiological constraint: nadir predominantly right of t_end
+  nadir_search_max_sec: 60
+  baseline_lookback_sec: 100     # Max SpO2 within 100s prior to event end
+  min_events_for_ensemble: 5     # Fallback to default window if fewer valid events
+  fallback_window_sec: [-10, 50] # Default fixed window [w_L, w_R]
+  fixed_window_sec: [-10, 50]    # For HB_Fixed comparator
+
+baseline_envelope:
+  rolling_window_sec: 240        # Pareto-optimal 4-min (+/-120s) window spans K=8 clusters without 10-min drift leak
+  percentile: 90.0               # 90th percentile of 5s-median trace rejects 2s hyperventilation spikes
+  smooth_window_sec: 61          # Zero-phase Savitzky-Golay smoothing window (odd)
+  smooth_polyorder: 2
+  max_rest_percentile: 98.0      # Cap envelope by subject resting 98th percentile
+
+adaptive_seg:
+  savgol_window_sec: 7           # Derivative smoothing window (odd)
+  savgol_polyorder: 2
+  tau_bounds_sec: [5, 55]        # Physiological lung-to-finger circulation delay bounds
+  nadir_local_pre_sec: 20        # Local nadir search relative to t_end + tau
+  nadir_local_post_sec: 25
+  baseline_return_eps: 0.15      # Return-to-baseline tolerance (% SpO2) - preserves mild hypopnea shoulders
+  max_right_bound_sec: 90        # Safety cap right of t_end
+  max_left_bound_sec: 45         # Safety cap left of t_end
+
+deconvolution:
+  # Shared 3-parameter physiological response kernel parameters for Scheme B (`HB_SoftAttr`)
+  # and NNLS ablation (`HB_Deconv_NNLS`). `HB_SoftAttr` uses zero amplitude optimization or regularization.
+  cluster_gap_sec: 120           # Split night into independent clusters if gap > 120s
+  kernel_duration_sec: 120       # Maximum post-event kernel support padding (s)
+  tau_circ_bounds_sec: [3.0, 45.0] # Apparent delay bounds (anchored +/-6s to u_min)
+  p_ramp_bounds: [0.5, 3.0]      # Left-skewed power-law desaturation ramp exponent bounds
+  tau_rec_bounds_sec: [2.0, 15.0] # Fast hyperventilatory exponential recovery time-constant bounds
+  ridge_lambda: 0.0              # Unregularized NNLS default for `HB_Deconv_NNLS` ablation; unused by `HB_SoftAttr`
+
+simulation:
+  isolated_guard_sec: 180        # +/- 180s event-free guard band for isolated kernels
+  min_isolated_drop_pct: 3.0     # Minimum real desaturation depth for kernel library
+  iei_grid_sec: [5, 10, 15, 20, 30, 60]
+  cluster_sizes: [4, 8]
+  n_replicates_per_cell: 30
+  soft_sat_floor_spo2: 65.0      # Physiological floor for Model 2 soft saturation
+  additive_noise_sd: 0.25        # Realistic pulse oximeter quantization/sensor noise
+
+plotting:
+  dpi: 300
+  formats: ["pdf", "svg", "png"]
+  font_family: "Liberation Sans"
+  palette: "colorblind"

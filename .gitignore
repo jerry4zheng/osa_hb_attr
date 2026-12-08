@@ -1,0 +1,28 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local data & generated outputs (not redistributed)
+data_raw/
+data_processed/
+results/
+figures/
+
+# Third-party upstream reference code (fetched via third_party/fetch_dechazal_ref.sh)
+third_party/dechazal_hypoxic_burden/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
