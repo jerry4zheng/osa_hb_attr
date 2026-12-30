@@ -15,6 +15,20 @@ Reproducible Python implementation for:
 * **Scheme A (`HB_AdaptSeg`, Primary Default)** — Voronoi-constrained non-overlapping valley-peak segmentation (`CR ≡ 1.000`).
 * **Scheme B (`HB_SoftAttr`, Dense-Cluster Extension)** — Window-free three-parameter physiology-informed soft attribution (no amplitude optimization or regularization tuning) with unsupervised apparent delay (`tau_circ`) estimation. Same-kernel unregularized NNLS (`HB_Deconv_NNLS`), equal split (`HB_EqualSplit`), and hard argmax (`HB_HardAssign`) are included as ablations.
 
+### Graphical Abstract
+
+<p align="center">
+  <img src="docs/assets/graphical_abstract.png" alt="Graphical Abstract: Coupled HB Distortions, Parallel Event-Level Attribution Architecture, and Benchmark Results" width="96%">
+</p>
+
+### Algorithm Schematic
+
+<p align="center">
+  <img src="docs/assets/algorithm_schematic.png" alt="Algorithm Schematic: Scheme A Voronoi Valley-Peak Segmentation, Scheme B Physiology-Informed Soft Attribution, and Dual-Model Ground-Truth Physics" width="96%">
+</p>
+
+### Live Overlap Attribution Demo
+
 <p align="center">
   <img src="docs/assets/overlap_attribution_demo.gif" alt="Live Overlap Attribution Demo as IEI shrinks from 45 s to 5 s" width="92%">
 </p>
